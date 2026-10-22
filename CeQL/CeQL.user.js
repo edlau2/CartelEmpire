@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CeQL
 // @namespace    http://tampermonkey.net/
-// @version      1.44
+// @version      1.45
 // @description  Customizes numerous pages, for better quality of life, all configurable...
 // @author       xedx [55266]
 // @match        https://cartelempire.online/*
@@ -134,37 +134,51 @@
         "lastRespectOnEnemiesPage": { "on": true, "desc": "On enemies page, display last respect from successfull attack", "visible": true, "grp": "cbt" },
         "dbgLoggingEnabled":   { "on": false, "desc": "Additional logging for development/debugging purposes.", "visible": true, "grp": "gbl" },
         "testDatabase":        { "on": false, "desc": "true to enable the experimental indexedDB", "visible": false },
-        "marketKeepTabOnReload": { "on": false, "desc": "When the game auto-refreshes, say on clicking sell, come back to same tab", "visible": false, "grp": "twn" },
-        "marketSellFilter":    { "on": true, "desc": "Enables filters for the list of items to place on the item market", "visible": true, "grp": "twn" },
-        "marketSellQuantity":  { "on": true, "desc": "Display quantity owned onthe list of items to place on the item market", "visible": true, "grp": "twn" },
         "expKeepTabOnReload":  { "on": false, "desc": "", "visible": false },
         "linksOnTownImages":   { "on": true, "desc": "Images on the Town page also link to their stores", "visible": false, "grp": "lnk" },
+
         "bountyPageHospStatus": {"on": true, "desc": "Display user status, bat stats (if available0, etc. on the Bounty page", "visible": true, "grp": "gbl"},
         "bountyPageNoAttackMug": {"on": true, "desc": "When going to a profile from the Bounties page, disable Attack and Mug buttons", "visible": true, "grp": "gbl"},
+
         "sortableCartelPage":  {"on": true, "desc": "Allow sorting on the Cartel page via column headers", "visible": true, "grp": "ctl"},
         "statEstimates":       {"on": true, "desc": "Attempt to estimate an opponents bat stats, based on previous fight data", "visible": true, "grp": "gbl"},
         "cooldownsOnStatBar":  {"on": false, "desc": "Display cooldowns on status bar", "visible": true, "grp": "gbl"},
-        "saveMarketPrices":    {"on": true, "desc": "Collect historical prices from the item market", "visible": true, "grp": "twn"},
         "miniProfiles":        {"on": true, "desc": "Long press pops up mini-profiles on certain player's links, such as on chat (incomplete)", "visible": true, "grp": "lnk", "minVer": "1.20" },
         "gymLock":             {"on": true, "desc": "Allows you to specify default values to spend on each stat, or retain what you set over a refresh.", "visible": true, "grp": "gym"},
+        "gymLinks":            {"on": true, "desc": "Put links to drugs and alcohol on gym page.", "visible": true, "grp": "gym"},
+
         "cashOnHandAlert":     {"on": true, "val": 1000000, "desc": "Alert you when your cash on hand goes above a threshold, such as when your items sell in the market.", "visible": true, "grp": "gbl"},
+
+        // Expeditions
         "showExpSuccessRates": {"on": true, "desc": "Show team success chance in team select dropdowns.", "visible": true, "grp": "exp"},
         "showExpSmallFormat":  {"on": true, "desc": "Show expeditions in smaller format across the screen instead of vertically", "visible": true, "grp": "exp"},
+
         "installFavoritesMenu": {"on": true, "desc": "Place a 'favorites' menu on the status bar.", "visible": true, "grp": "lnk"},
+
+        // Market stuff
+        "marketKeepTabOnReload": { "on": false, "desc": "When the game auto-refreshes, say on clicking sell, come back to same tab", "visible": false, "grp": "twn" },
+        "marketSellFilter":    { "on": true, "desc": "Enables filters for the list of items to place on the item market", "visible": true, "grp": "twn" },
+        "marketSellQuantity":  { "on": true, "desc": "Display quantity owned onthe list of items to place on the item market", "visible": true, "grp": "twn" },
+        "saveMarketPrices":    {"on": true, "desc": "Collect historical prices from the item market", "visible": true, "grp": "twn"},
         "itemHelpInMarket":    {"on": true, "desc": "Show hover help for items in the market showing things such as rank", "visible": true, "grp": "twn"},
-        "trackDogTraining":    {"on": false, "desc": "Keep dog training statistics", "visible": false, "grp": "inv"},
+        "fasterStoreSales":    {"on": true, "desc": "Faster Store Sales: Can make selling to stores easier, by collapsing headers and pre-filling some fields. Only for Armed Surplus so far.", "visible": true, "grp": "twn" },
+        "marketPriceHelper":   {"on": false, "desc": "TBD: Provide suggested sell prices in the item market.", "visible": true, "grp": "twn" },
+
+
+        // Database mgmt
         "exportDb":            {"on": true, "desc": "Export the entire CE database", "visible": true, "grp": "dbs", "btn": true, "btnTxt": "Export", "fn": "exportDb" },
         "importDb":            {"on": true, "desc": "Import an exported CE database", "visible": true, "grp": "dbs", "btn": true, "btnTxt": "Import", "fn": "importDb"  },
         "clearDb":             {"on": false, "desc": "TBD: Clear the entire CE database", "visible": true, "grp": "dbs", "btn": true, "btnTxt": "Clear", "fn": "clearDb"  },
         "viewDb":              {"on": false, "desc": "TBD: View the contents of the CE database (not yet implemented)", "visible": true, "grp": "dbs", "btn": true, "btnTxt": "View", "fn": "viewDb" },
         "rebuildAttHist":      {"on": false, "desc": "TBD: Rebuild the attack history databse (max 60 days)", "visible": true, "grp": "cbt", "btn": true, "btnTxt": "Rebuild", "fn": "rebuildAttHist" },
-        "marketPriceHelper":   {"on": false, "desc": "TBD: Provide suggested sell prices in the item market.", "visible": true, "grp": "twn" },
-
+        
+        // Stats
+        "trackDogTraining":    {"on": false, "desc": "Keep dog training statistics", "visible": false, "grp": "inv"},
         // Don't need to collect, there is a graph API call...
         "personalStatsGraphs": {"on": false, "desc": "TBD: Collect personal stats over time to display in a graphical format (deprecated, now native)", "visible": false, "grp": "gbl" },
 
         "refillQuickLinks":    {"on": true, "desc": "Add buttons to the Support page/refills page that go to the gym, pet store, etc.", "visible": true, "grp": "lnk" },
-        "fasterStoreSales":    {"on": true, "desc": "Faster Store Sales: Can make selling to stores easier, by collapsing headers and pre-filling some fields. Only for Armed Surplus so far.", "visible": true, "grp": "twn" },
+
         "fixupProductionPage": {"on": true, "desc": "Display production items owned and required on the prod page, color coded to see if low.", "visible": true, "grp": "gbl", "btn": true, "btnTxt": "Help", "fn": "prodPageHelp", "minVer": "1.20" },
 
         "medItemsToolTips":    {"on": true, "desc": "Add hover-over tool tip help to med items, showing CD and hosp reduction times.", "visible": true, "grp": "inv" },
@@ -1821,6 +1835,73 @@
         expAlerter = new BrowserAlert({title: "Expedition Alert", msg: "Expedition Complete!", type: "exp", timeout: 60, icon: ceIcon});
     if (options.enableStakeouts.on == true || options.enemyHospTime.on == true)
         stakeoutAlerter = new BrowserAlert({title: "Stakeout", type: "stakeout", timeout: 30, icon: ceIcon, clickFn: stakeoutClickHandler});
+
+    // ======================= Gym links =========================
+
+    function installGymLinks(retries=0) {
+        if (!isGymPage()) {return log("Not on gym page!");}
+        //let target = $(".card .header-section")[0];
+        let target = $("#mainBackground > div > div > div.col-12 > div:nth-child(6) > div > div > div > h2");
+        if (!$(target).length) target = $("#mainBackground > div > div > div.col-12 > div:nth-child(7) > div > div > div > h2");
+        if (!$(target).length) {
+            if (retries++ < 25) return setTimeout(installGymLinks, 100, retries);
+            return log("[installGymLinks] timed out.");
+        }
+
+        GM_addStyle(`
+            .gym-btns {
+                display: flex;
+                flex-flow: row wrap;
+            }
+            .gym-btns .gym-btn {
+                margin: 0px 5px 0px 5px !important;
+            }
+        `);
+
+        let newNode = `
+            <div class="gym-btns">
+            <span id='drug-link' style="margin-left: 20px;">
+               <div class="input-group-append">
+                   <input id="gym-drugs" class="btn btn-success gym-btn" type="submit" value="Drugs">
+               </div>
+           </span>
+           <span id='alc-link'>
+               <div class="input-group-append">
+                   <input id="gym-alcohol" class="btn btn-success gym-btn" type="submit" value="Alcohol">
+               </div>
+           </span>
+           </div>
+        `;
+
+        // let newNode = `
+        //         <div id='gym-links' class="row mb-0">
+        //             <div class="inner-lock">
+        //                <span id='drug-link' style="margin-left: 20px;">
+        //                    <div class="input-group-append">
+        //                        <input id="gym-drugs" class="btn btn-success gym-btn" type="submit" value="Drugs">
+        //                    </div>
+        //                </span>
+        //                <span id='alc-link'>
+        //                    <div class="input-group-append">
+        //                        <input id="gym-alcohol" class="btn btn-success gym-btn" type="submit" value="Alcohol">
+        //                    </div>
+        //                </span>
+        //            </div>
+        //        </div>`;
+
+        $(target).css("display", "flex");
+        $(target).after(newNode);
+        $("#gym-alcohol").on('click', function() { window.location.href = "/Inventory?filter=Alcohol"; });
+        $("#gym-drugs").on('click', function() { window.location.href = "/Inventory?filter=Drug"; });
+
+
+        installPushStateHandler(installGymLinks);
+
+
+        // <a href="/Inventory?filter=Drug">Drug</a>
+        // <a href="/Inventory?filter=Alcohol">Alcohol</a>
+        //<input id="gym-apply" class="btn btn-success gym-btn" type="submit" value="Apply">
+    }
 
     // =================================== The Gym Lock class ===================================
 
@@ -7409,6 +7490,24 @@
 
     // ================ Add materials owned stats to the Build page =====================
 
+    function normalizeCost(cost) {
+        let val = +cost;
+        let suffix = '';
+        if ((cost / 1000000000) > 1) {
+            cost = (cost / 1000000000).toFixed(2);
+            suffix = 'b';
+        } else if ((cost / 1000000) > 1) {
+            cost = (cost / 1000000).toFixed(2);
+            suffix = 'm';
+        } else if ((cost / 1000) > 1) {
+            cost = (cost / 1000).toFixed(2);
+            suffix = 'k';
+        }
+
+        //return ( asCurrency(cost) + " " + suffix);
+        return asCurrency(val);
+    }
+
     function addEstateStats(response, status, xhr, id, param) {
         debug("[addEstateStats] result: ", response);
         // $("#classCollapse6 h3")[0]
@@ -7421,14 +7520,15 @@
         debug("[addEstateStats] hdrs: ", $(btnHdrs));
 
         let qn = 0, qb = 0, qc = 0, qs = 0;
+        let vn = 0, vb = 0, vc = 0, vs = 0;
         let nails = data.find(item => item.itemId == 2000);
-        if (nails) qn = nails["quantity"];
+        if (nails) { qn = nails["quantity"]; vn = nails["value"]; }
         let bricks = data.find(item => item.itemId == 2001);
-        if (bricks) qb = bricks["quantity"];
+        if (bricks) { qb = bricks["quantity"]; vb = bricks["value"]; }
         let conc = data.find(item => item.itemId == 2002);
-        if (conc) qc = conc["quantity"];
+        if (conc) { qc = conc["quantity"]; vc = conc["value"]; }
         let steel = data.find(item => item.itemId == 2003);
-        if (steel) qs = steel["quantity"];
+        if (steel) { qs = steel["quantity"]; vs = steel["value"]; }
 
         debug("[addEstateStats]\n", qn, nails, '\n', qc,  conc, '\n', qb, bricks, '\n', qs, steel);
 
@@ -7449,8 +7549,21 @@
 
         //let nStr = `${parts[0]} (${qn}, ${rn - qn} to go)<br>${parts[1]} (${qb}, ${rb - qb} to go)<br>` +
         //    `${parts[2]} (own: ${qc}, req: ${rc - qc})<br>${parts[3]} (${qs}, ${rs - qs} to go)`;
+        let nailsNeeded = rn - qn, bricksNeeded = rb - qb, concNeeded = rc - qc, steelNeeded = rs - qs;
+        let approxCost = (+nailsNeeded * +vn) + (+bricksNeeded * +vb) + (+concNeeded * +vc) + (+steelNeeded * +vs);
+        let costStr = normalizeCost(approxCost);
+
+        let totalCost = (+rn * +vn) + (+rb * +vb) + (+rc * +vc) + (+rs * +vs);
+        let totalCostStr = normalizeCost(totalCost);
+
+        log("Estate costs, nails: ", nailsNeeded, " neede at ", asCurrency(vn), " each is: ", asCurrency(+nailsNeeded * +vn));
+        log("Estate costs, bricks: ", bricksNeeded, " neede at ",  asCurrency(vb), " each is: ",  asCurrency(+bricksNeeded * +vb));
+        log("Estate costs, conc: ", concNeeded, " neede at ",  asCurrency(vc), " each is: ",  asCurrency(+concNeeded * +vc));
+        log("Estate costs, steel: ", steelNeeded, " neede at ",  asCurrency(vs), " each is: ",  asCurrency(+steelNeeded * +vs));
+        log("Estate costs, total: ", costStr);
+
         let nStr = `${parts[0]} (need ${rn - qn})<br>${parts[1]} (need ${rb - qb})<br>` +
-            `${parts[2]} (need ${rc - qc})<br>${parts[3]} (need ${rs - qs})`;
+            `${parts[2]} (need ${rc - qc})<br>${parts[3]} (need ${rs - qs})<br>Approx cost: ${costStr}<br>Total: ${totalCostStr}`;
         debug("[addEstateStats] new html: ", nStr);
 
         let active = $("h2[id^='buildPropertyHeading'] > .accordion-button").not(".collapsed");
@@ -8774,6 +8887,10 @@
             // `);
         }
 
+        if (options.gymLinks.on == true && isGymPage) {
+            installGymLinks();
+        }
+
         if (options.miniProfiles.on == true) {
             addChatLpHandlers();
         }
@@ -9107,6 +9224,61 @@
         if (user_name) GM_setValue("user_name", user_name);
     }
 
+    function handleChatHdrClick(e) {
+        e.preventDefault();
+        log("[handleChatHdrClick]  this: ", $(this), $(this).parent(), $(this).parent().next());
+        $(this).parent().next().toggleClass('disable-auto-scroll');
+        $(this).toggleClass("stop-scroll-hdr");
+
+        // $(this).parent().next().on('wheel mousewheel DOMMouseScroll mousedown touchmove', function() {
+        //     if (!$(this).hasClass('disable-auto-scroll')) {
+        //         $(this).addClass('disable-auto-scroll');
+        //         $(this).prev().css('color', 'red');
+        //     }
+        // });
+    }
+
+    function addScrollBlock() {
+        let nodes = $(".chatContainer > div.wrapper > div.header > h6").not(".processed"); //.each(node => {
+        log("[addScrollBlock] nodes: ", $(nodes));
+        for (let idx=0; idx<$(nodes).length; idx++) {
+            let node = $(nodes)[idx];
+            log("[addScrollBlock] node: ", $(node));
+            if ($(node).length && !$(node).hasClass('processed')) {
+                $(node).on('contextmenu', handleChatHdrClick);
+                $(node).addClass('processed');
+                $(node).css("border", "1px solid blue");
+            }
+        }
+        //});
+        setTimeout(addScrollBlock, 2000);
+    }
+
+    function handleContentComplete(retries=0) {
+        log("[handleContentComplete]");
+
+        /*
+        const originalScrollTopDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+
+        Object.defineProperty(Element.prototype, 'scrollTop', {
+            get: function() {
+                return originalScrollTopDescriptor.get.call(this);
+            },
+            set: function(value) {
+                // Check if this specific container has our custom auto-scroll block class
+                if (this.classList && this.classList.contains('disable-auto-scroll')) {
+                    // Trap the write attempt completely so it stays perfectly still
+                    return;
+                }
+                originalScrollTopDescriptor.set.call(this, value);
+            },
+            configurable: true
+        });
+
+        addScrollBlock();
+        */
+    }
+
     //////////////////////////////////////////////////////////////////////
     // Main, set up everything to run
     //////////////////////////////////////////////////////////////////////
@@ -9147,6 +9319,8 @@
 
     callOnContentLoaded(handlePageLoad);
 
+    callOnContentComplete(handleContentComplete);
+
     // ===============================================================================
 
     function addStyles() {
@@ -9157,6 +9331,16 @@
             .so_cached {
                 color: green !important;
                 filter: brightness(1.4);
+            }
+        `);
+
+        // Start/stop scrolling on a chat
+        GM_addStyle(`
+            .stop-scroll {
+                overflow: hidden !important; /* disables scrolling */
+            }
+            .stop-scroll-hdr {
+                color: green;
             }
         `);
 
