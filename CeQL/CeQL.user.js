@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CeQL
 // @namespace    http://tampermonkey.net/
-// @version      1.45
+// @version      1.46
 // @description  Customizes numerous pages, for better quality of life, all configurable...
 // @author       xedx [55266]
 // @match        https://cartelempire.online/*
@@ -327,11 +327,12 @@
     const escapeRegExp = (string) => { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('undefined', ''); }
     const hasPath = (txt) => { return new RegExp(`${escapeRegExp(txt)}`, 'gi').test(thisURL); }
 
+    const pathIncludes = (x) => { return location.href.toLowerCase().indexOf(x.toLowerCase()) > -1; }
+
     const titleText = () => { return $('Title').text(); }
     const isSettingsPage = () => { return hasPath("/settings"); }
     const isStatsPage = () => { return hasPath("/User/Stats"); }
-    //const isJobsPage = () => { return hasPath("online/jobs"); }
-    const isJobsPage = () => { return location.href.indexOf("online/jobs") > -1; }
+    const isJobsPage = () => { return pathIncludes("online/jobs"); }
     const isGymPage = () => { return hasPath("/Gym"); }
     const isTownPage = () => { return hasPath("/Town"); }
     const isExpeditionsPage = () => { return hasPath("expedition"); }
@@ -5804,6 +5805,17 @@
             let allEnemyStatus = $("#enemiesList > .enemies-rows > div.row:not(.row-header) > div:nth-child(2)");
             let allEnemyLastActive = $("#enemiesList > .enemies-rows > div.row:not(.row-header) > div:nth-child(3)");
 
+            let inactives = $("#enemiesList > div.enemies-rows > div > div:nth-child(3) > div.lastActiveContainer");
+            log("[inactives] : ", $(inactives));
+
+            // Give inactives a diff color to quickly spot
+            for (let i=0; i<$(inactives).length; i++) {
+                if ($(inactives[i]).text() == 'Inactive') {
+                    $(inactives[i]).css({"color": "rgb(131, 131, 238)", "font-size": "16px"});
+                }
+              console.log("[inactives] idx: ", i, " txt: ", $(inactives[i]).text());
+            }
+
             if (Object.keys(activeStakeouts).length > 0) {
                 let dirty = false;
                 $(allEnemyNames).each(function(idx, item) {
@@ -7508,6 +7520,11 @@
         return asCurrency(val);
     }
 
+    function getNumbers(str) {
+      const matches = str.match(/\d+/g);
+      return matches ? matches.map(Number) : [];
+    }
+
     function addEstateStats(response, status, xhr, id, param) {
         debug("[addEstateStats] result: ", response);
         // $("#classCollapse6 h3")[0]
@@ -7537,23 +7554,35 @@
 
         // 'x2000 Nails<br>x1200 Bricks <br>x750 Concrete Bags <br>x300 Steel'
         debug("[addEstateStats] ", currHtml);
-        let tmp = currHtml.replaceAll(' ', 'x');
+        currHtml = currHtml.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+        currHtml = currHtml.replaceAll(' <br>', '<br>');
 
+        let tmpParts = getNumbers(currHtml);
+        let rn = parseInt(tmpParts[0]);
+        let rb = parseInt(tmpParts[1]);
+        let rc = parseInt(tmpParts[2]);
+        let rs = parseInt(tmpParts[3]);
+
+        /*
+        let tmp = currHtml.replaceAll(' ', 'x');
         let tmpParts = tmp.split('x');
         debug("[addEstateStats]  tmpParts: ", tmpParts);
         let rn = parseInt(tmpParts[1]);
         let rb = parseInt(tmpParts[3]);
         let rc = parseInt(tmpParts[6]);
         let rs = parseInt(tmpParts[10]);
+        */
+
         let parts = currHtml.split("<br>");
 
         //let nStr = `${parts[0]} (${qn}, ${rn - qn} to go)<br>${parts[1]} (${qb}, ${rb - qb} to go)<br>` +
         //    `${parts[2]} (own: ${qc}, req: ${rc - qc})<br>${parts[3]} (${qs}, ${rs - qs} to go)`;
-        let nailsNeeded = rn - qn, bricksNeeded = rb - qb, concNeeded = rc - qc, steelNeeded = rs - qs;
+        let nailsNeeded = Math.max(rn - qn, 0), bricksNeeded = Math.max(rb - qb, 0),
+            concNeeded = Math.max(rc - qc, 0), steelNeeded = Math.max(rs - qs, 0);
         let approxCost = (+nailsNeeded * +vn) + (+bricksNeeded * +vb) + (+concNeeded * +vc) + (+steelNeeded * +vs);
         let costStr = normalizeCost(approxCost);
 
-        let totalCost = (+rn * +vn) + (+rb * +vb) + (+rc * +vc) + (+rs * +vs);
+        let totalCost = (+nailsNeeded * +vn) + (+bricksNeeded * +vb) + (+concNeeded * +vc) + (+steelNeeded * +vs);
         let totalCostStr = normalizeCost(totalCost);
 
         log("Estate costs, nails: ", nailsNeeded, " neede at ", asCurrency(vn), " each is: ", asCurrency(+nailsNeeded * +vn));
@@ -7562,8 +7591,8 @@
         log("Estate costs, steel: ", steelNeeded, " neede at ",  asCurrency(vs), " each is: ",  asCurrency(+steelNeeded * +vs));
         log("Estate costs, total: ", costStr);
 
-        let nStr = `${parts[0]} (need ${rn - qn})<br>${parts[1]} (need ${rb - qb})<br>` +
-            `${parts[2]} (need ${rc - qc})<br>${parts[3]} (need ${rs - qs})<br>Approx cost: ${costStr}<br>Total: ${totalCostStr}`;
+        let nStr = `${parts[0]} (need ${nailsNeeded})<br>${parts[1]} (need ${bricksNeeded})<br>` +
+            `${parts[2]} (need ${concNeeded})<br>${parts[3]} (need ${steelNeeded})<br>Approx cost: ${costStr}<br>Total: ${totalCostStr}`;
         debug("[addEstateStats] new html: ", nStr);
 
         let active = $("h2[id^='buildPropertyHeading'] > .accordion-button").not(".collapsed");
