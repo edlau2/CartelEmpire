@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        ce_js_utils
-// @version     1.27
+// @version     1.28
 // @namespace   http://tampermonkey.net/
 // @description Common JS functions for Cartel Empire
 // @author      xedx
@@ -17,7 +17,7 @@
 /*eslint no-multi-spaces: 0*/
 
 // Should match version above
-const thisLibVer = '1.24';
+const thisLibVer = '1.28';
 
 const  deepCopy = (src) => { return JSON.parse(JSON.stringify(src)); }
 
@@ -275,6 +275,7 @@ const updateApiTracker = (newEntry) => {
 const getCountApiCalls = () => { return updateApiTracker(); }
 
 // Success result callback sig: callback(response, status, xhr, id, param) {}
+// https://cartelempire.online/api/inventory?type=basic&key=
 function ce_executeApiCall(category, id, type, callback, opts=null, param=null) {
     if (!navigator.onLine) {
         debug("[ce_executeApiCall] trying to send when offline!");
@@ -282,7 +283,7 @@ function ce_executeApiCall(category, id, type, callback, opts=null, param=null) 
         return;
     }
     let idParam = id ? `id=${id}&` : '';
-    const url = `https://cartelempire.online/api/${category}?${idParam}type=${type}&key=${api_key}`;
+    let url = `https://cartelempire.online/api/${category}?${idParam}type=${type}&key=${api_key}`;
     if (opts != null) {
         let keys = Object.keys(opts);
         for (let idx=0; idx<keys.length; idx++) {
