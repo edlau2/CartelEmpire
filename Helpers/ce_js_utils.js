@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        ce_js_utils
-// @version     1.28
+// @version     1.29
 // @namespace   http://tampermonkey.net/
 // @description Common JS functions for Cartel Empire
 // @author      xedx
@@ -17,7 +17,7 @@
 /*eslint no-multi-spaces: 0*/
 
 // Should match version above
-const thisLibVer = '1.28';
+const thisLibVer = '1.29';
 
 const  deepCopy = (src) => { return JSON.parse(JSON.stringify(src)); }
 
