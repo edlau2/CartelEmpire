@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CeQL
 // @namespace    http://tampermonkey.net/
-// @version      1.46
+// @version      1.47
 // @description  Customizes numerous pages, for better quality of life, all configurable...
 // @author       xedx [55266]
 // @match        https://cartelempire.online/*
@@ -3807,10 +3807,86 @@
         $(prodIcon).css({ "border": `2px solid ${color}`, "border-radius": "6px" });
     }
 
-    function doProdPageMods() {
+    function userBasicCb(response, status, xhr, id, param) {
+        debug("[doProdPageMods][userBasicCb] res: ", response);
+        let jsonObj = JSON.parse(response);
+        debug("[doProdPageMods][userBasicCb] jsonObj: ", jsonObj);
+        //let data = jsonObj.?;
+        let currRep = parseInt(jsonObj.reputation);
+        if (currRep > 0) {
+            doProdPageMods(currRep);
+        } else {
+            setTimeout(userBasicCb, 2000, response);
+        }
+    }
+
+    function getDocReqRep(p) {
+        if (+p == 10) return 0;
+        let reqRep = parseInt((+p + 1) * 166667);
+        debug("[getDocReqRep] p: ", p, " p+1: ", (+p + 1), " x 166,667: ", ((+p + 1) * 166667), " parsed: ", parseInt((+p + 1) * 166667));
+    }
+
+    function getReqRep(p, t) {
+        const entryList = {"doc": {base: 166667, maxP: 10}, "weed": {base: 666667, maxP: 15},
+                           "alc": {base: 800000, maxP: 15}, "coke": {base: 533333, maxP: 15}};
+        const entry = entryList[t];
+        debug("[getReqRep] type: ", t, " prestige: ", p, " entry: ", entry);
+        if (!entry) return;
+
+        if (+p == entry.maxP) return 0;
+        let reqRep = parseInt((+p + 1) * +entry.base);
+        debug("[getReqRep] p: ", p, " p+1: ", (+p + 1), " x  ", +entry.base, ((+p + 1) * +entry.base), " parsed: ", parseInt((+p + 1) * +entry.base));
+
+        return parseInt(reqRep);
+    }
+
+    function getRepReqNode(val) {
+        return `<div class="row mt-2"><div class="col"><p class="text-center fst-italic small mb-0 text-muted">Rep required: ${val}</p></div></div>`;
+    }
+
+    // For alcohol still, rep required for each station is:
+    // (p + 1) * 80k  To get rep for all 12, just x that by 12
+    function doProdPageMods(currRep) {
+        if (!currRep) {
+            ce_executeApiCall('user', '', 'basic', userBasicCb);
+            return;
+        }
+
         let tables = $(".production-table");  // Owned, ownable, etc,
         let currColor = GM_getValue("prodIconColor", "none");
         let bestColor = "none";
+
+        // get prestige levels and rep
+        let pDoctors = 0, pWeed = 0, pAlcohol = 0, pCoke = 0;
+        let docReqRep = 0, weedReqRep = 0, alcReqRep = 0, cokeReqRep = 0;
+        let pNodes = $(".productionId");
+        if ($(pNodes).length >= 5) {
+            pDoctors = $($(pNodes)[1]).next().text().replace("Prestige Level ", "");
+            pWeed = $($(pNodes)[2]).next().text().replace("Prestige Level ", "");
+            pAlcohol = $($(pNodes)[3]).next().text().replace("Prestige Level ", "");
+            pCoke = $($(pNodes)[4]).next().text().replace("Prestige Level ", "");
+
+            docReqRep = getReqRep(pDoctors, "doc");
+            weedReqRep = getReqRep(pWeed, "weed");
+            alcReqRep = getReqRep(pAlcohol, "alc");
+            cokeReqRep = getReqRep(pCoke, "coke");
+
+            debug("[doProdPageMods] pDoctors: ", pDoctors, " pWeed: ", pWeed, " pAlcohol: ", pAlcohol, " pCoke: ", pCoke);
+            debug("[doProdPageMods] required: ", docReqRep, weedReqRep, alcReqRep, cokeReqRep);
+
+            let docNode = getRepReqNode(docReqRep);
+            let weedNode = getRepReqNode(weedReqRep);
+            let alcNode = getRepReqNode(alcReqRep);
+            let cokeNode = getRepReqNode(cokeReqRep);
+            let containers = $(".prodContainer #buySellBlock");
+            $($(containers)[1]).append(docNode);
+            $($(containers)[2]).append(weedNode);
+            $($(containers)[3]).append(alcNode);
+            $($(containers)[4]).append(cokeNode);
+        }
+        // #nav-wrap > div > div.row.justify-content-center.mb-1.text-center.gy-2 > div:nth-child(3) > a > div > div.col > div > div.progress-bar-title > span
+
+        // Display owned and needed per day
         for (let idx=1; idx<$(tables).length; idx++) {
             let req = $($(".production-table")[idx]).next().next().next();
             let own = $($(".production-table")[idx]).next().next().next().next();
@@ -3819,6 +3895,13 @@
             let ownTxt = $(own).text();
             let reqNum = reqTxt ? reqTxt.replace(/\D/g, '') : 0;
             let ownNum = ownTxt ? ownTxt.replace(/\D/g, '') : 0;
+
+            // let currRep =
+            // let prestige =
+            // let repEach = (+prestige + 1) * 80000;    // Just alcohol
+            // let repToUnlock = 12 * +repEach;
+
+
             //$(req).css("color", "green");
             if (+reqNum > +ownNum) {
                 $(own).css("color", "red");
@@ -6313,7 +6396,7 @@
                 .enemiesBtn-wrap {
                     margin-left: 60px;
                 }
-                .medBtn-wrap, .searchBtn-wrap {
+                .lm20Btn-wrap, .searchBtn-wrap {
                     margin-left: 20px;
                 }
             `);
@@ -6322,9 +6405,13 @@
                                     <button id="addEnemiesBtn" class="btn btn-sm btn-dark">Enemies</button></a></span>`;
             const searchBtn = `<span class="searchBtn-wrap"><a>
                                     <button id="lastSearchBtn" class="btn btn-sm btn-dark">Search</button></a></span>`;
-            const medsBtn = `<span class="medBtn-wrap"><a href="/Inventory?filter=Medical">
+            const medsBtn = `<span class="lm20Btn-wrap"><a href="/Inventory?filter=Medical">
                                     <button id="medsBtn" class="btn btn-sm btn-dark">Medical</button></a></span>`;
-            const threeBtns = enemiesBtn + searchBtn + medsBtn;
+            const drugsBtn = `<span class="lm20Btn-wrap"><a href="/Inventory?filter=Drug">
+                                    <button id="drugsBtn" class="btn btn-sm btn-dark">Drugs</button></a></span>`;
+            const alcoBtn = `<span class="lm20Btn-wrap"><a href="/Inventory?filter=Alcohol">
+                                    <button id="alcoBtn" class="btn btn-sm btn-dark">Alcohol</button></a></span>`;
+            const threeBtns = enemiesBtn + searchBtn + drugsBtn + alcoBtn + medsBtn;
 
             const caretBtn = `<span class="col-caret" style="top: 6px;"><i class="fa fa-caret-right"></i></span>`;
             let newNode = `
@@ -7549,7 +7636,19 @@
 
         debug("[addEstateStats]\n", qn, nails, '\n', qc,  conc, '\n', qb, bricks, '\n', qs, steel);
 
-        let currHtml = $($("#classCollapse6 h3")[0]).next().html();
+        //let currHtml = $($("#classCollapse6 h3")[0]).next().html();
+        let node = $(`#${param} > div > div > div.col-12.col-xl-6.d-flex.flex-column >
+                         div.row.pb-2.g-4.mb-3 > div.col-6.d-flex.flex-column > p`);
+        debug("[addEstateStats] node: ", $(node));
+
+        if (!$(node).length)
+            node = $(`.accordion-collapse.collapsing > div > div > div.col-12.col-xl-6.d-flex.flex-column >
+                         div.row.pb-2.g-4.mb-3 > div.col-6.d-flex.flex-column > p`);
+        if (!$(node).length) {
+            return console.log("No expanded properties!");
+        }
+
+        let currHtml = $(node).html();
         if (!currHtml) return debug("[addEstateStats] didn't find materials list");
 
         // 'x2000 Nails<br>x1200 Bricks <br>x750 Concrete Bags <br>x300 Steel'
@@ -7610,9 +7709,11 @@
         }
     }
 
-    function handleEstateBtnClick() {
-        log("[handleEstateBtnClick]");
-        ce_executeApiCall('inventory', null, 'advanced', addEstateStats);
+    function handleEstateBtnClick(e) {
+        log("[handleEstateBtnClick] this: ", $(this), $(this).attr('id'));
+        let accNode = $(this).parent().next();
+        log("[handleEstateBtnClick] accNode: ", $(accNode), $(accNode).attr('id'));
+        ce_executeApiCall('inventory', null, 'advanced', addEstateStats, null, $(accNode).attr('id'));
     }
 
     // ======================== Process API cooldowns results ===========================
@@ -9068,6 +9169,8 @@
                 $(btn).on('click', handleEstateBtnClick);
                 debug("Added click handler to ", $(btn));
             }
+
+            let propertyBtns = $("[id*='classCollapse']");
 
                 debug("[ce_executeApiCall] inventory");
                 ce_executeApiCall('inventory', null, 'advanced', addEstateStats);
